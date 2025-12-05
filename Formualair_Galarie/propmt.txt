@@ -1,0 +1,91 @@
+
+
+Créer un **formulaire interactif sur le web**, inspiré de l’idée du "Voyage du Héros", avec des étapes amusantes et interactives. Le formulaire doit être en **HTML/CSS/JS** et contenir les éléments suivants. Le but est de créer une expérience immersive, ludique et mémorable.
+
+---
+
+## 🔹 Objectif global
+
+* Transformer un formulaire classique en **mini-jeu interactif**.
+* Ajouter des **animations, interactions, et surprises** à chaque étape.
+* L’utilisateur doit **vivre une aventure** comme dans un jeu.
+
+**Exemples de jeux inspirants pour guider l’IA :**
+
+* *Tetris* : lettres tombant à l’écran pour remplir un champ (Phase 2).
+* *Cookie Clicker / Clicker Games* : cliquer sur des éléments pour obtenir une action (Phase 2).
+* *Escape Room / Puzzle Game* : ouverture de rideaux, mystères et indices (Phase 1 et 4).
+* *Mini-jeux interactifs web* (sur CodePen) : boutons qui bougent, confettis à la fin, animations amusantes (Phase 3 et 5).
+* RPG 2D simple : progression étape par étape et récompense finale (lien avec toutes les phases).
+
+---
+
+## 1️⃣ Phase 1 – Accueil théâtral
+
+* À l’ouverture, **des rideaux s’ouvrent progressivement** comme dans une scène de théâtre.
+* Une **musique épique** se lance automatiquement (exemple : musique libre sur Internet).
+* Affichage texte narratif :
+  *"Bienvenue ! Avant de recevoir vos récompenses, vous devez prouver que vous êtes digne de la gloire !"*
+* Bouton **"Commencer le voyage"** pour passer à la phase suivante.
+
+**Inspiration jeu :** l’intro de jeux d’aventure ou Escape Room, où l’histoire démarre avant toute interaction.
+
+---
+
+## 2️⃣ Phase 2 – Défi du nom (mini-jeu)
+
+* Le champ du nom apparaît sous forme de **lettres tombantes**.
+* L’utilisateur doit **cliquer sur les bonnes lettres pour compléter son nom**.
+* Chaque lettre cliquée est automatiquement ajoutée au champ.
+* Une fois terminé, passage automatique à la phase suivante.
+
+**Inspiration jeu :** Tetris inversé, mini-jeux clicker type *Cookie Clicker*, jeux de frappe ou de capture de lettres interactives sur CodePen.
+
+---
+
+## 3️⃣ Phase 3 – Informations de contact avec touche comique
+
+* Champs pour email et message.
+* Ajouter **questions amusantes ou absurdes**, exemple :
+  *"Sur une échelle de 1 à Licorne, comment te sens-tu aujourd’hui ?"*
+* Le bouton **d’envoi se déplace légèrement** pour échapper à la souris avant de pouvoir cliquer.
+* Une fois les champs remplis correctement, ouverture de la phase suivante.
+
+**Inspiration jeu :** jeux interactifs web ou mini-jeux de drag-and-drop / boutons mouvants sur CodePen.
+
+---
+
+## 4️⃣ Phase 4 – Secret et enquête
+
+* Certains champs apparaissent comme **fichiers secrets ou dossiers d’enquête**.
+* Le bouton principal s’appelle **"Sceller le rapport"** au lieu de "Envoyer".
+* Possibilité d’ajouter **effets mystères** : éclairage variable, texte qui apparaît temporairement, effets visuels subtils.
+
+**Inspiration jeu :** Escape Room digital, RPG 2D avec coffre/mission secrète.
+
+---
+
+## 5️⃣ Phase 5 – Célébration de la victoire
+
+* Lorsque l’utilisateur clique sur **"Sceller le rapport"** :
+
+  * Apparition d’**effets visuels** (confettis, étincelles).
+  * Jouer un **son de célébration**.
+  * Afficher le texte :
+    *"Félicitations ! Vous avez accompli la mission du Formulaire de la Gloire !"*
+* Ajouter un bouton pour **recommencer ou revenir à la première phase**.
+
+**Inspiration jeu :** animations de victoire de jeux casual, mini-jeux sur CodePen avec confettis et effets visuels.
+
+---
+
+## ⚡ Exigences supplémentaires
+
+* Tous les champs et éléments doivent être **interactifs, fluides et ludiques**.
+* Utiliser **HTML/CSS/JS moderne** avec design **responsive et style contemporain**.
+* Possibilité d’utiliser **GSAP ou anime.js** pour les animations.
+* Le formulaire doit être **facilement personnalisable** (textes, couleurs, arrière-plans, sons).
+
+---
+
+

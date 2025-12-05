@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="leaderboard-panel">
+    <h2 class="leaderboard-title">Classement</h2>
+    <div id="leaderboardList" class="leaderboard-list">Chargement...</div>
+  </div>
+
+  <script>
+    const API_TOP = "{% url 'top_scores' %}"
+    fetch(API_TOP)
+      .then(r => r.json())
+      .then(data => {
+        const list = data.top;
+        if(!list.length) {
+          document.getElementById('leaderboardList').innerText = "Aucun score pour le moment.";
+          return;
+        }
+        let html = '<ol>';
+        list.forEach(item => {
+          const d = new Date(item.date);
+          html += `<li><strong>${item.name}</strong> — ${item.score} pts <small>(${d.toLocaleString()})</small></li>`;
+        });
+        html += '</ol>';
+        document.getElementById('leaderboardList').innerHTML = html;
+      }) 
+      .catch(e => { document.getElementById('leaderboardList').innerText = "Erreur"; });
+  </script>
+{% endblock %}
+

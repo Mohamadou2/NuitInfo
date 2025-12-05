@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ajouter un talent</title>
+</head>
+<body class="bg-black text-white p-10">
+
+  <div class="max-w-lg mx-auto bg-green-900 p-8 rounded-xl">
+    <h1 class="text-3xl mb-6 font-bold text-center">Ajouter un Talent</h1>
+
+    <form method="POST" class="space-y-4">
+      {% csrf_token %}
+
+      <input name="nom" placeholder="Nom" class="w-full p-2 rounded text-black">
+      <input name="email" placeholder="Email" class="w-full p-2 rounded text-black">
+
+      <textarea name="competences" placeholder="Compétences" class="w-full p-2 rounded text-black"></textarea>
+      <textarea name="techniques" placeholder="Compétences techniques" class="w-full p-2 rounded text-black"></textarea>
+      <textarea name="langues" placeholder="Langues" class="w-full p-2 rounded text-black"></textarea>
+      <textarea name="projets" placeholder="Projets réalisés" class="w-full p-2 rounded text-black"></textarea>
+
+      <button class="bg-green-600 w-full py-2 rounded font-bold">Enregistrer</button>
+    </form>
+  </div>
+
+</body>
+</html>

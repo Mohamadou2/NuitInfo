@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Carte des talents</title>
+</head>
+<body class="bg-black text-white p-10">
+
+  <h1 class="text-4xl font-bold text-center mb-10">Carte des Talents</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for t in talents %}
+    <div class="bg-green-900 p-6 rounded-xl shadow-lg">
+      <h2 class="text-2xl font-bold">{{ t.nom }}</h2>
+      <p class="text-green-300 text-sm">{{ t.email }}</p>
+
+      <hr class="my-3 border-green-700">
+
+      <p><strong>Compétences :</strong> {{ t.competences }}</p>
+      {% if t.techniques %}<p><strong>Techniques :</strong> {{ t.techniques }}</p>{% endif %}
+      {% if t.langues %}<p><strong>Langues :</strong> {{ t.langues }}</p>{% endif %}
+      {% if t.projets %}<p><strong>Projets :</strong> {{ t.projets }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+</body>
+</html>

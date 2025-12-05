@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>- Lasergame -</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>- Lasergame -</h1>
+      <nav>
+        <a href="{% url 'home' %}">Accueil</a> |
+        <a href="{% url 'game' %}">Jouer</a> |
+        <a href="{% url 'leaderboard' %}">Classement</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+
+
+  <script>
+    const API_SAVE = "{% url 'save_score' %}";
+    const API_TOP = "{% url 'top_scores' %}";
+  </script>
+  <script src="{% static 'core/js/game.js' %}"></script>
+</body>
+</html>

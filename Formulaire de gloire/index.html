@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Le Voyage du Héros — Cyber Édition</title>
+  <style>
+    :root {
+      --bg: #000;
+      --bg-surface: #0a0a0a;
+      --text: #eee;
+      --neon-green: #00ff88;
+      --neon-green-dark: #00cc66;
+      --error: #ff3366;
+      --shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+      --glow: 0 0 15px rgba(0, 255, 136, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phase {
+      display: none;
+      width: 100%;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+    .phase.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .curtain-container {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .curtain {
+      position: absolute; top: 0; width: 50%; height: 100%;
+      background: linear-gradient(to bottom, #000, #111);
+      transition: transform 1.8s cubic-bezier(0.85, 0, 0.15, 1);
+    }
+    .curtain-left { left: 0; transform: translateX(0); }
+    .curtain-right { right: 0; transform: translateX(0); }
+    .curtain-left.open { transform: translateX(-100%); }
+    .curtain-right.open { transform: translateX(100%); }
+
+    .welcome-text {
+      font-size: 2.4em;
+      margin-bottom: 24px;
+      color: var(--neon-green);
+      text-shadow: var(--glow);
+      font-weight: 700;
+    }
+
+    .narrative {
+      font-size: 1.2em;
+      margin: 24px 0;
+      padding: 18px;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 255, 136, 0.15);
+      line-height: 1.6;
+    }
+
+    .btn {
+      background: var(--neon-green);
+      color: var(--bg);
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover {
+      background: var(--neon-green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+    }
+
+    .name-game-container {
+      margin: 30px 0;
+    }
+    .falling-letters {
+      height: 220px;
+      border: 2px dashed rgba(0, 255, 136, 0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: rgba(0, 20, 10, 0.4);
+      position: relative;
+    }
+    .letter {
+      position: absolute;
+      font-size: 2em;
+      font-weight: bold;
+      background: rgba(0, 30, 20, 0.7);
+      color: var(--neon-green);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s;
+    }
+    .letter:hover {
+      transform: scale(1.2);
+      z-index: 10;
+    }
+    @keyframes fall {
+      from { top: -70px; }
+      to { top: 250px; }
+    }
+
+    .name-display {
+      font-size: 1.8em;
+      padding: 16px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 10px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 2px;
+      color: var(--neon-green);
+    }
+
+    .progress-container {
+      margin: 18px 0;
+    }
+    .progress-bar {
+      height: 6px;
+      background: rgba(0, 50, 30, 0.5);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--neon-green);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9em;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+
+    .form-game-container {
+      background: var(--bg-surface);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+
+    .game-navigation {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .nav-btn {
+      padding: 10px 20px;
+      background: transparent;
+      border: 2px solid rgba(0, 255, 136, 0.3);
+      color: #aaa;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+    .nav-btn.active {
+      color: var(--neon-green);
+      background: rgba(0, 255, 136, 0.1);
+      border-color: var(--neon-green);
+    }
+
+    .game-title {
+      font-size: 1.4em;
+      margin-bottom: 12px;
+      color: var(--neon-green);
+    }
+    .game-instructions {
+      font-size: 1em;
+      color: #999;
+      margin-bottom: 14px;
+    }
+
+    .input-display {
+      font-size: 1.3em;
+      padding: 14px;
+      background: #050505;
+      border: 1px solid rgba(0, 255, 136, 0.15);
+      border-radius: 8px;
+      min-height: 60px;
+      margin-bottom: 16px;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .input-empty {
+      color: #555;
+      font-style: italic;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 16px;
+    }
+    .key {
+      padding: 10px;
+      background: #111;
+      color: #ddd;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .key:hover {
+      background: #222;
+      color: var(--neon-green);
+    }
+    .key:active {
+      transform: scale(0.95);
+    }
+    .key.special {
+      background: #1a1a1a;
+      border-color: #444;
+    }
+    .key.delete { color: var(--error); }
+    .key.enter { background: #003322; color: var(--neon-green); }
+    .key.space { grid-column: span 3; }
+    .key.switch { background: #002211; }
+
+    .unicorn-game {
+      margin-top: 24px;
+      padding: 20px;
+      background: rgba(0, 20, 15, 0.3);
+      border-radius: 12px;
+      border: 1px dashed rgba(0, 255, 136, 0.2);
+    }
+    .unicorn-scale {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .unicorn-btn {
+      flex: 1;
+      padding: 12px 0;
+      background: #111;
+      border: 1px solid #333;
+      color: #aaa;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .unicorn-btn:hover {
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+    .unicorn-btn.selected {
+      background: rgba(0, 255, 136, 0.15);
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+      box-shadow: var(--glow);
+    }
+
+    .subject-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .suggestion-btn {
+      padding: 6px 14px;
+      background: rgba(0, 30, 20, 0.5);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      color: #aaa;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .suggestion-btn:hover {
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+
+    .secret-container {
+      background: #080808;
+      padding: 30px;
+      border-radius: 16px;
+      border: 2px solid var(--neon-green);
+      box-shadow: var(--glow);
+    }
+    .stamp {
+      display: inline-block;
+      padding: 8px 20px;
+      border: 2px solid var(--error);
+      color: var(--error);
+      font-weight: bold;
+      font-size: 1.3em;
+      margin: 16px 0;
+    }
+
+    .trophy {
+      font-size: 7em;
+      color: var(--neon-green);
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+      animation: trophyPulse 1.2s infinite alternate;
+    }
+    @keyframes trophyPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    .victory-text {
+      font-size: 2.2em;
+      margin: 24px 0;
+      color: var(--neon-green);
+      text-shadow: var(--glow);
+    }
+
+    .shake {
+      animation: shake 0.4s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .pulse-success {
+      animation: pulseGlow 0.6s;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: none; }
+      50% { box-shadow: 0 0 25px rgba(0, 255, 136, 0.9); }
+      100% { box-shadow: none; }
+    }
+
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--neon-green);
+      opacity: 0.9;
+      animation: confettiFall 3s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      .welcome-text { font-size: 1.9em; }
+      .narrative { font-size: 1em; padding: 14px; }
+      .btn { padding: 14px 30px; font-size: 1.1em; }
+      .keyboard { grid-template-columns: repeat(5, 1fr); }
+      .key { padding: 8px; font-size: 0.9em; }
+      .unicorn-scale { flex-direction: column; gap: 8px; }
+      .nav-btn { flex: 1; min-width: 100px; font-size: 0.95em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="curtain-container">
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+  </div>
+  <div class="container">
+    <!-- Phase 1 -->
+    <div class="phase active" id="phase1">
+      <div class="welcome-text">🕶️ Le Voyage du Héros</div>
+      <div class="narrative">
+        « Bienvenue, agent. Avant d’accéder au noyau central, prouvez votre identité et votre détermination. Êtes-vous prêt à lancer le protocole ? »
+      </div>
+      <button class="btn" onclick="startJourney()">▶️ Démarrer le protocole</button>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase" id="phase2">
+      <div class="welcome-text">⚡ Défi #1: Capturez votre Nom ⚡</div>
+      <div class="narrative">
+        "Les lettres magiques tombent du ciel ! Cliquez sur celles qui composent votre nom pour les capturer !"
+      </div>
+      <div class="name-game-container">
+        <div class="falling-letters" id="letterContainer"></div>
+        <div class="name-display" id="nameDisplay">Cliquez sur les lettres...</div>
+
+        <!-- ✅ Barre de progression ajoutée -->
+        <div class="progress-container">
+          <div class="progress-text">
+            <span>Progression</span>
+            <span id="nameProgressText">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="nameProgress"></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 12px; align-items: center;">
+            <button class="btn" onclick="clearName()" style="background: linear-gradient(45deg, #ff416c, #ff4b2b); width: 100%; max-width: 300px;">
+                🗑️ Effacer le nom
+            </button>
+            <button class="btn" onclick="skipName()" style="background: #333; color: #aaa; border: 1px solid #555; width: 100%; max-width: 300px;">
+                ➡️ Passer (nom optionnel)
+            </button>
+        </div>
+      </div>
+      <button class="btn" onclick="nextPhase(3)" style="display:none;" id="nameComplete">✨ Continuer l'Aventure</button>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase" id="phase3">
+      <div class="welcome-text">⌨️ Terminal de saisie sécurisé</div>
+      <div class="narrative">
+        Utilisez le clavier crypté pour entrer vos données de mission.
+      </div>
+      <div class="form-game-container">
+        <div class="game-navigation">
+          <button class="nav-btn active" onclick="switchToGame('subject')">Sujet</button>
+          <button class="nav-btn" onclick="switchToGame('email')">Email</button>
+          <button class="nav-btn" onclick="switchToGame('message')">Message</button>
+        </div>
+
+        <div class="subject-game game-active" id="subjectGame">
+          <div class="game-title">📝 Sujet</div>
+          <div class="game-instructions">Choisissez ou saisissez un sujet de mission</div>
+          <div class="subject-suggestions">
+            <button class="suggestion-btn" onclick="useSuggestion('Urgent: Quête Épique')">Urgent</button>
+            <button class="suggestion-btn" onclick="useSuggestion('Mission Secrète')">Secret</button>
+            <button class="suggestion-btn" onclick="useSuggestion('Appel aux Héros')">Héros</button>
+            <button class="suggestion-btn" onclick="useSuggestion('Trésor Caché')">Trésor</button>
+          </div>
+          <div class="input-display" id="subjectDisplay">Écrivez ici...</div>
+          <div class="progress-container">
+            <div class="progress-text">
+              <span>Qualité</span>
+              <span id="subjectProgressText">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="subjectProgress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="email-game" id="emailGame">
+          <div class="game-title">✉️ Email</div>
+          <div class="game-instructions">Format : nom@domaine.com</div>
+          <div class="input-display" id="emailDisplay">hero@aventure.com</div>
+          <div class="progress-container">
+            <div class="progress-text">
+              <span>Validité</span>
+              <span id="emailProgressText">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="emailProgress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="message-game" id="messageGame">
+          <div class="game-title">💬 Message</div>
+          <div class="game-instructions">Minimum 20 caractères</div>
+          <div class="input-display" id="messageDisplay">Je suis prêt...</div>
+          <div class="progress-container">
+            <div class="progress-text">
+              <span>Longueur</span>
+              <span id="messageProgressText">0 caractères</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="messageProgress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="keyboard-game">
+          <div class="game-instructions">Clavier crypté — Cliquez pour saisir</div>
+          <div class="keyboard" id="keyboard"></div>
+        </div>
+
+        <div class="unicorn-game">
+          <div class="game-title">🔐 Niveau d'accès requis :</div>
+          <div class="unicorn-scale">
+            <button class="unicorn-btn" onclick="selectUnicorn(this, 1)">1<br>🔒</button>
+            <button class="unicorn-btn" onclick="selectUnicorn(this, 2)">2<br>🛡️</button>
+            <button class="unicorn-btn" onclick="selectUnicorn(this, 3)">3<br>⚡</button>
+            <button class="unicorn-btn" onclick="selectUnicorn(this, 4)">4<br>🔥</button>
+            <button class="unicorn-btn" onclick="selectUnicorn(this, 5)">5<br>💎</button>
+          </div>
+          <div class="progress-text" id="unicornProgressText">Niveau: Non défini</div>
+        </div>
+
+        <button class="btn" onclick="validateFormGame()" id="formSubmitBtn">✅ Valider la mission</button>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase" id="phase4">
+      <div class="welcome-text">🔐 Accès autorisé</div>
+      <div class="secret-container">
+        <div class="stamp">ACCÈS RESTREINT</div>
+        <div class="secret-file">
+          <p>Agent <strong id="agentName"></strong>, vos données sont verrouillées.</p>
+          <p><strong>Sujet :</strong> <span id="agentSubject"></span><br>
+             <strong>Email :</strong> <span id="agentEmail"></span><br>
+             <strong>Niveau :</strong> <span id="agentUnicorn"></span><br>
+             <strong>Message :</strong> <span id="agentMessage"></span>
+          </p>
+        </div>
+        <button class="btn" onclick="sealReport()">📤 Transmettre</button>
+      </div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="phase" id="phase5">
+      <div class="trophy">🏆</div>
+      <div class="victory-text">Mission accomplie, Agent.</div>
+      <div class="narrative">
+        Vos données ont été transmises au noyau central. Le voyage continue.
+      </div>
+      <button class="btn" onclick="restart()">🔄 Nouvelle mission</button>
+    </div>
+  </div>
+
+  <script>
+    let userName = '';
+    let userSubject = '';
+    let userEmail = 'hero@aventure.com';
+    let userMessage = 'Je suis prêt pour l\'aventure !';
+    let userUnicorn = 0;
+    let currentGame = 'subject';
+    let letterInterval;
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelector('.curtain-left').classList.add('open');
+        document.querySelector('.curtain-right').classList.add('open');
+      }, 500);
+    });
+
+    function startJourney() {
+      nextPhase(2);
+      startLetterGame();
+    }
+
+    function startLetterGame() {
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const container = document.getElementById('letterContainer');
+      clearInterval(letterInterval);
+      letterInterval = setInterval(() => {
+        if (container.children.length < 8) {
+          const letter = letters[Math.floor(Math.random() * letters.length)];
+          const el = document.createElement('div');
+          el.className = 'letter';
+          el.textContent = letter;
+          el.style.left = Math.random() * 85 + '%';
+          el.style.animationDuration = (Math.random() * 2 + 3) + 's';
+          el.onclick = function() {
+            userName += letter;
+            document.getElementById('nameDisplay').textContent = userName;
+            this.remove();
+            const progress = Math.min((userName.length / 3) * 100, 100);
+            document.getElementById('nameProgress').style.width = progress + '%';
+            document.getElementById('nameProgressText').textContent = Math.round(progress) + '%';
+            if (userName.length >= 3) {
+              document.getElementById('nameComplete').style.display = 'inline-block';
+            }
+          };
+          container.appendChild(el);
+          setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+        }
+      }, 800);
+    }
+
+    function clearName() {
+      userName = '';
+      document.getElementById('nameDisplay').textContent = 'Cliquez sur les lettres...';
+      document.getElementById('nameComplete').style.display = 'none';
+      document.getElementById('nameProgress').style.width = '0%';
+      document.getElementById('nameProgressText').textContent = '0%';
+    }
+
+    function initFormGame() {
+      createKeyboard();
+      updateDisplays();
+      updateProgress();
+      switchToGame('subject');
+    }
+
+    function switchToGame(game) {
+      currentGame = game;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const gameMap = { subject: 0, email: 1, message: 2 };
+      document.querySelectorAll('.nav-btn')[gameMap[game]].classList.add('active');
+
+      document.querySelectorAll('.subject-game, .email-game, .message-game').forEach(g => g.classList.remove('game-active'));
+      document.getElementById(game + 'Game').classList.add('game-active');
+    }
+
+    function useSuggestion(s) {
+      if (currentGame === 'subject') {
+        userSubject = s;
+        updateDisplays();
+        updateProgress();
+        document.getElementById('subjectDisplay').classList.add('pulse-success');
+        setTimeout(() => document.getElementById('subjectDisplay').classList.remove('pulse-success'), 500);
+      }
+    }
+
+    function createKeyboard() {
+      const k = document.getElementById('keyboard');
+      k.innerHTML = '';
+      const mainKeys = 'AZERTYUIOPQSDFGHJKLMWXCVBN0123456789';
+      const specialKeys = ['@', '.', '-', '_', ' ', 'DEL', 'SWITCH', 'ENTER'];
+
+      mainKeys.split('').forEach(c => k.appendChild(createKey(c)));
+      specialKeys.forEach(s => k.appendChild(createKey(s, true)));
+    }
+
+    function createKey(v, isSpecial = false) {
+      const key = document.createElement('button');
+      key.className = 'key' + (isSpecial ? ' special' : '');
+      key.textContent = v;
+      if (isSpecial) {
+        if (v === ' ') { key.classList.add('space'); key.textContent = '␣'; }
+        if (v === 'DEL') { key.classList.add('delete'); key.textContent = '⌫'; }
+        if (v === 'ENTER') { key.classList.add('enter'); key.textContent = '✓'; }
+        if (v === 'SWITCH') { key.classList.add('switch'); key.textContent = '↺'; }
+      }
+      key.onclick = () => handleKeyPress(v);
+      return key;
+    }
+
+    function handleKeyPress(k) {
+      if (k === 'DEL') {
+        if (currentGame === 'subject') userSubject = userSubject.slice(0, -1);
+        else if (currentGame === 'email') userEmail = userEmail.slice(0, -1);
+        else userMessage = userMessage.slice(0, -1);
+      } else if (k === 'SWITCH') {
+        const g = ['subject','email','message'];
+        currentGame = g[(g.indexOf(currentGame) + 1) % 3];
+        switchToGame(currentGame);
+      } else if (k === 'ENTER') {
+        validateFormGame();
+        return;
+      } else if (k === ' ') {
+        if (currentGame === 'subject') userSubject += ' ';
+        else if (currentGame === 'email') userEmail += ' ';
+        else userMessage += ' ';
+      } else {
+        if (currentGame === 'subject') userSubject += k;
+        else if (currentGame === 'email') userEmail += k;
+        else userMessage += k;
+      }
+      updateDisplays();
+      updateProgress();
+    }
+
+    function updateDisplays() {
+      document.getElementById('subjectDisplay').textContent = userSubject || 'Écrivez ici...';
+      document.getElementById('emailDisplay').textContent = userEmail;
+      document.getElementById('messageDisplay').textContent = userMessage;
+    }
+
+    function updateProgress() {
+      let s = 0;
+      if (userSubject.length > 0) s += 20;
+      if (userSubject.length >= 5) s += 20;
+      if (userSubject.length >= 10) s += 20;
+      const keywords = ['urgent','secret','mission','aventure','héros','quête','trésor','dragon','magie'];
+      keywords.forEach(w => {
+        if (userSubject.toLowerCase().includes(w)) s += 10;
+      });
+      subjectProgress = Math.min(s, 100);
+
+      let e = 0;
+      if (userEmail.includes('@')) e += 30;
+      if (userEmail.includes('.')) e += 30;
+      e += Math.min(userEmail.length * 2, 40);
+      emailProgress = Math.min(e, 100);
+
+      messageProgress = Math.min((userMessage.length / 20) * 100, 100);
+
+      document.getElementById('subjectProgress').style.width = subjectProgress + '%';
+      document.getElementById('emailProgress').style.width = emailProgress + '%';
+      document.getElementById('messageProgress').style.width = messageProgress + '%';
+
+      document.getElementById('subjectProgressText').textContent = Math.round(subjectProgress) + '%';
+      document.getElementById('emailProgressText').textContent = Math.round(emailProgress) + '%';
+      document.getElementById('messageProgressText').textContent = userMessage.length + ' caractères';
+
+      const btn = document.getElementById('formSubmitBtn');
+      const ok = subjectProgress >= 50 && emailProgress >= 80 && messageProgress >= 80 && userUnicorn > 0;
+      if (ok) {
+        btn.textContent = '✅ Mission validée';
+        btn.style.background = getComputedStyle(document.documentElement).getPropertyValue('--neon-green').trim();
+      } else {
+        btn.textContent = '✅ Valider la mission';
+        btn.style.background = '';
+      }
+    }
+
+    function selectUnicorn(btn, v) {
+      document.querySelectorAll('.unicorn-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      userUnicorn = v;
+      const emojis = ['🔒','🛡️','⚡','🔥','💎'];
+      document.getElementById('unicornProgressText').textContent = `Niveau : ${v} ${emojis[v-1]}`;
+      updateProgress();
+    }
+
+    function validateFormGame() {
+      if (subjectProgress < 50) {
+        alert('Ajoutez un sujet plus riche (ex: "Mission Secrète")');
+        shake('subjectDisplay');
+        return;
+      }
+      if (emailProgress < 80) {
+        alert('Email invalide (doit contenir @ et .)');
+        shake('emailDisplay');
+        return;
+      }
+      if (messageProgress < 80) {
+        alert('Message trop court (20 caractères requis)');
+        shake('messageDisplay');
+        return;
+      }
+      if (userUnicorn === 0) {
+        alert('Sélectionnez un niveau d’accès !');
+        return;
+      }
+      showSecretPhase();
+    }
+
+    function shake(id) {
+      const el = document.getElementById(id);
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 500);
+    }
+
+    function showSecretPhase() {
+      document.getElementById('agentName').textContent = userName;
+      document.getElementById('agentSubject').textContent = userSubject;
+      document.getElementById('agentEmail').textContent = userEmail;
+      document.getElementById('agentUnicorn').textContent = userUnicorn + ' ' + ['🔒','🛡️','⚡','🔥','💎'][userUnicorn-1];
+      document.getElementById('agentMessage').textContent = userMessage;
+      nextPhase(4);
+    }
+
+    function sealReport() {
+      celebrate();
+      nextPhase(5);
+    }
+
+    function celebrate() {
+      for (let i = 0; i < 80; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.backgroundColor = i % 3 === 0 ? '#00ffcc' : '#00ff88';
+          c.style.animationDelay = Math.random() * 1 + 's';
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 3000);
+        }, i * 40);
+      }
+    }
+
+    function nextPhase(p) {
+      document.querySelectorAll('.phase').forEach(ph => ph.classList.remove('active'));
+      document.getElementById('phase' + p).classList.add('active');
+      if (p === 3) initFormGame();
+      if (p !== 2) clearInterval(letterInterval);
+    }
+
+    function restart() {
+      userName = '';
+      userSubject = '';
+      userEmail = 'hero@aventure.com';
+      userMessage = 'Je suis prêt pour l\'aventure !';
+      userUnicorn = 0;
+      document.getElementById('nameDisplay').textContent = 'Cliquez sur les lettres...';
+      document.getElementById('nameComplete').style.display = 'none';
+      document.getElementById('nameProgress').style.width = '0%';
+      document.getElementById('nameProgressText').textContent = '0%';
+      document.querySelectorAll('.unicorn-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('unicornProgressText').textContent = 'Niveau: Non défini';
+      nextPhase(1);
+    }
+  </script>
+</body>
+</html>

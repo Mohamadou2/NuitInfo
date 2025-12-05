@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Règles rapides</h2>
+  <p>Tu as 60 secondes pour marquer le maximum de points. Les ennemis se déplacent et tirent. Si une balle ennemie te touche, tu perds de la vie et des points. Clique pour tirer. Déplace la souris pour viser.</p>
+  <a class="btn" href="{% url 'game' %}">Commencer la partie</a>
+{% endblock %}
